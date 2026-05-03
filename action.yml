@@ -60,7 +60,11 @@ runs:
       shell: bash
       name: Set LANG
     - run: |
-        wget -nv https://ci.guix.gnu.org/search/latest/archive?query=spec:tarball+status:success+system:x86_64-linux+guix-binary.tar.xz -O guix-binary-nightly.x86_64-linux.tar.xz
+        PRIMARY_URL="https://ci.guix.gnu.org/search/latest/archive?query=spec:tarball+status:success+system:x86_64-linux+guix-binary.tar.xz"
+        FALLBACK_URL=$(curl -sf https://guix.gnu.org/en/download/ | grep -oP 'https://[^"]*guix-binary-[^"]*x86_64-linux\.tar\.xz' | head -n 1)
+
+        wget -nv "$PRIMARY_URL" -O guix-binary-nightly.x86_64-linux.tar.xz \
+          || wget -nv "$FALLBACK_URL" -O guix-binary-nightly.x86_64-linux.tar.xz
       shell: bash
       name: Download
     - run: |
